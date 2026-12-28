@@ -175,7 +175,7 @@ Gateway — returns response to client
 •FastAPI-->Creates a server that receives requests
 •HTTPX--->Allows Python to send requests to another server
 
-[!IMPORTANT]
+>[!IMPORTANT]
 
 -Our gateway needs both responsibilities
 ```
