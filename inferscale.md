@@ -11,8 +11,8 @@
   v                v                v
 Worker1         Worker2          Worker3
 ```
-```
 # Architecture of folder
+```
 InferScale/
 │
 ├── gateway/
@@ -23,7 +23,8 @@ InferScale/
 │
 └── requirements.txt
 ```
-# During commands:
+```
+### During commands:
 
 •*uvicorn* -> starts our FastAPI server
 •*:app* -> uses the FastAPI object named app  
@@ -175,3 +176,4 @@ Gateway — returns response to client
 •HTTPX--->Allows Python to send requests to another server
 
 -Our gateway needs both responsibilities
+```
