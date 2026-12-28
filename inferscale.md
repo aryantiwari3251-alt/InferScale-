@@ -1,3 +1,4 @@
+```
                  Client
                    |
                    |
@@ -9,7 +10,8 @@
   |                |                |
   v                v                v
 Worker1         Worker2          Worker3
-
+```
+```
 # Architecture of folder
 InferScale/
 │
@@ -20,7 +22,7 @@ InferScale/
 │   └── main.py
 │
 └── requirements.txt
-
+```
 # During commands:
 
 •*uvicorn* -> starts our FastAPI server
