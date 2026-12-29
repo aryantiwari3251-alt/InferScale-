@@ -1,4 +1,3 @@
-```
                  Client
                    |
                    |
@@ -10,9 +9,8 @@
   |                |                |
   v                v                v
 Worker1         Worker2          Worker3
-```
+
 # Architecture of folder
-```
 InferScale/
 │
 ├── gateway/
@@ -22,8 +20,7 @@ InferScale/
 │   └── main.py
 │
 └── requirements.txt
-```
-```
+
 ### During commands:
 
 •*uvicorn* -> starts our FastAPI server
@@ -175,7 +172,60 @@ Gateway — returns response to client
 •FastAPI-->Creates a server that receives requests
 •HTTPX--->Allows Python to send requests to another server
 
-
 -Our gateway needs both responsibilities
-```
->[!IMPORTANT]
+
+->We'll add a Pydantic model because we need to define what information the client must send.
+
+## run all the worker servers (1,2,3)
+
+## connect the gateway to any of the worker through URL which could be varied when needed (port number variation)
+
+## Round Robin Algo:
+-> now we won't be using workers manually, round robin would be used to distribute the incoming requests in the following sequence :
+
+
+Request 1-> Worker1
+Request 2-> Worker2
+Request 3-> Worker3
+Request 4-> Worker1
+Request 5-> Worker2
+Request 6-> Worker3
+      .
+      .
+      .
+
+-> make some changes in code add a list of worker URLs and some other changes:
+
+-create a function which gives us the index of next worker and repeats the indices using (worker_idx+1) % len(worker).
+
+## Least Connections Selection Logic:
+->Imagine three workers:
+- Worker 1 is currently processing 5 requests.
+- Worker 2 is currently processing 1 request.
+- Worker 3 is currently processing 3 requests.
+
+• Round robin may sent the next request to worker 1, even though it is already busy
+
+--> Here, least connection checks the active workload and decide which worker should have the next request.
+
+# Implementation of Least Connections:
+-> Now instead of just creating list of worker urls, we would also keep the track of active connections.
+
+*url*------------------>  Where the worker is located
+*active_connections*--->	How many requests it is currently handling
+
+- whenever each worker gets a request, we would increment the connections
+workers (LIST)
+    |
+    |---- [0] → worker (DICTIONARY)
+    |               |-- url: Worker 1
+    |               |-- active_connections: 10
+    |
+    |---- [1] → worker (DICTIONARY)
+    |               |-- url: Worker 2
+    |               |-- active_connections: 5
+    |
+    |---- [2] → worker (DICTIONARY)
+                    |-- url: Worker 3
+                    |-- active_connections: 8
+

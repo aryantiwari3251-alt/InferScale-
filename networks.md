@@ -47,3 +47,4 @@ Here:
 - port 80 is associated with *HTTP*,i.e. web pages
 - port 443 is associated with *HTTPS* for secured communication
 - 25 port is default port for *SMTP(simple mail transfer protocol)*,SMTP is used to send emails from one mail server to another,i.e. used for server-to-server SMTP communication.
+
