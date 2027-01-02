@@ -204,7 +204,7 @@ Request 6-> Worker3
 - Worker 2 is currently processing 1 request.
 - Worker 3 is currently processing 3 requests.
 
-• Round robin may sent the next request to worker 1, even though it is already busy
+• Round robin may send the next request to worker 1, even though it is already busy
 
 --> Here, least connection checks the active workload and decide which worker should have the next request.
 
@@ -229,3 +229,14 @@ workers (LIST)
                     |-- url: Worker 3
                     |-- active_connections: 8
 
+##  Limitation in least connections:
+->suppose multiple requests arrive at an almost same instant,now the changes in active connections would be performed so quickly and there is high probability that a worker would be performing the operation on outdated information.
+-----Concurrency
+
+-Soln:
+*asyncio.lock*-----python concept,'asyncio' module helps us to manage asynchronous operations including locks
+
+# Idea:
+- only one request should be allowed to make changes at a time
+# changes:
+- make the functions async so that async lock would work,lock is smthng which is required to do some changes if any request doesn't have lock then it can't make the changes

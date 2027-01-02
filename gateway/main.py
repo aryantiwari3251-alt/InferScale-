@@ -1,6 +1,7 @@
 from fastapi import FastAPI,HTTPException
 import httpx
 from pydantic import BaseModel
+import asyncio
 
 app = FastAPI(title="InferScale Gateway")
 
@@ -12,14 +13,17 @@ workers = [ # list
 ]
 
 curr_worker_idx=0
+worker_lock = asyncio.Lock()
 
-def get_least_connections_worker():
-    selected_worker = min(
-        workers,  # choosing the workers list
-        key=lambda worker: worker["active_connections"] # selecting each worker dictionary
-    )
+async def get_least_connections_worker():
+    async with worker_lock:
+         selected_worker = min(
+         workers,  # choosing the workers list
+         key=lambda worker: worker["active_connections"] # selecting each worker dictionary
+         ) # returns worker dictionary
 
-    return selected_worker
+         selected_worker["active_connections"] += 1
+         return selected_worker
 
 def get_next_worker():
     global curr_worker_idx
@@ -53,11 +57,10 @@ def get_models():
         ]
     }
 
-# Forward client's request to Worker-1
+# Forward client's request to Worker with least active connections
 @app.post("/v1/chat/completions")
 async def chat(request: GenerateRequest): # passing the object
-    selected_worker = get_least_connections_worker()
-    selected_worker["active_connections"] += 1
+    selected_worker = await get_least_connections_worker() # we need 'await' to get its returned worker through asynchronous fn
 
     try: # asynchronous operations occurs independently that means every task can occur without waiting for other task to get completed
         async with httpx.AsyncClient() as client: # It creates an HTTP client that can communicate asynchronously with other servers.
@@ -81,5 +84,6 @@ async def chat(request: GenerateRequest): # passing the object
                 detail="Worker returned an unsuccessful response"
             )
     finally: # executes this block whether the exception occurs or the request succeeds
-         selected_worker["active_connections"] -= 1
+        async with worker_lock: # we want that both increasing & decreasing counts to happen under same synchronization mechanism
+             selected_worker["active_connections"] -= 1
 
